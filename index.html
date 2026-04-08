@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KARAKAR Güvenlik | Kamera Kayıt HDD Hesaplama</title>
+  <meta name="description" content="KARAKAR Güvenlik için hazırlanan profesyonel DVR ve NVR HDD kapasite hesaplama aracı. Kamera sayısı, çözünürlük, kayıt süresi ve sıkıştırma verileriyle disk ihtiyacını hesaplayın." />
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg-soft: #101b2d;
+      --panel: rgba(10, 19, 33, 0.78);
+      --panel-strong: rgba(9, 16, 28, 0.92);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #eaf2ff;
+      --muted: #9fb0c9;
+      --brand: #22c55e;
+      --brand-2: #0ea5e9;
+      --accent: #f59e0b;
+      --danger: #fb7185;
+      --shadow: 0 24px 90px rgba(0, 0, 0, 0.32);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(14,165,233,.22), transparent 26%),
+        radial-gradient(circle at top right, rgba(34,197,94,.16), transparent 22%),
+        linear-gradient(180deg, #07101d 0%, #091423 45%, #07101a 100%);
+      color: var(--text);
+      min-height: 100%;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .grid-background {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.14));
+      opacity: .55;
+    }
+
+    .container {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 28px 0 18px;
+    }
+
+    .hero-shell {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      background: linear-gradient(135deg, rgba(16, 27, 45, 0.95), rgba(7, 13, 24, 0.94));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-shell::before,
+    .hero-shell::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(14px);
+      opacity: .9;
+    }
+
+    .hero-shell::before {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(14,165,233,.22), transparent 66%);
+      top: -120px;
+      right: -70px;
+    }
+
+    .hero-shell::after {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(34,197,94,.16), transparent 66%);
+      bottom: -150px;
+      left: -90px;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      gap: 26px;
+      padding: 34px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      color: #dff7ea;
+      font-size: 13px;
+      letter-spacing: .4px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), #86efac);
+      box-shadow: 0 0 18px rgba(34,197,94,.75);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.04;
+      letter-spacing: -1.35px;
+      max-width: 11ch;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 64ch;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .hero-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .mini-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      backdrop-filter: blur(8px);
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .mini-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hero-panel {
+      padding: 22px;
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      backdrop-filter: blur(10px);
+      align-self: stretch;
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-panel h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -.3px;
+    }
+
+    .hero-panel p {
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .hero-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .hero-list-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.16);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .hero-list-index {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(14,165,233,.3), rgba(34,197,94,.3));
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hero-list-item strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .hero-list-item span {
+      color: var(--muted);
+      display: block;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .main {
+      padding: 18px 0 44px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .panel-header {
+      padding: 24px 24px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.07);
+      background: rgba(255,255,255,.035);
+      color: #cde5ff;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+    }
+
+    .panel h3 {
+      margin: 14px 0 10px;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: -.7px;
+    }
+
+    .panel-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .form-wrap {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 9px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      color: #e5efff;
+      letter-spacing: .25px;
+    }
+
+    .input-shell {
+      position: relative;
+    }
+
+    input,
+    select {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.09);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.025));
+      color: var(--text);
+      border-radius: 16px;
+      min-height: 56px;
+      padding: 0 16px;
+      outline: none;
+      font-size: 15px;
+      transition: .22s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(14,165,233,.55);
+      box-shadow: 0 0 0 5px rgba(14,165,233,.10);
+      transform: translateY(-1px);
+    }
+
+    .hint {
+      color: #8fa4c1;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .segment {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segment button {
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: .2s ease;
+    }
+
+    .segment button.active {
+      background: linear-gradient(135deg, rgba(14,165,233,.28), rgba(34,197,94,.24));
+      border-color: rgba(255,255,255,.16);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn {
+      border: 0;
+      min-height: 56px;
+      padding: 0 22px;
+      border-radius: 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .22s ease;
+    }
+
+    .btn-primary {
+      color: #05111b;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      box-shadow: 0 18px 45px rgba(14,165,233,.24);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .results {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .result-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 24px;
+      background:
+        radial-gradient(circle at top right, rgba(34,197,94,.18), transparent 35%),
+        radial-gradient(circle at bottom left, rgba(14,165,233,.18), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .result-hero small {
+      display: block;
+      color: #b7d6ff;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 10px;
+    }
+
+    .result-hero .value {
+      font-size: clamp(36px, 5vw, 54px);
+      line-height: 1;
+      margin: 0 0 10px;
+      font-weight: 800;
+      letter-spacing: -1.2px;
+    }
+
+    .result-hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.07);
+    }
+
+    .stat-card span {
+      display: block;
+      color: #a8bad4;
+      font-size: 12px;
+      letter-spacing: .4px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -.4px;
+      margin-bottom: 6px;
+    }
+
+    .stat-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .spec-box,
+    .note-box,
+    .table-wrap {
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.07);
+      background: rgba(255,255,255,.03);
+    }
+
+    .spec-box {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(255,255,255,.08);
+    }
+
+    .spec-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .spec-row span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .spec-row strong {
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .table-wrap {
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      font-size: 14px;
+    }
+
+    th {
+      color: #cfe5ff;
+      font-weight: 700;
+      background: rgba(255,255,255,.035);
+    }
+
+    td {
+      color: #dde8f8;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .note-box {
+      padding: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .formula {
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      color: #d8e8fb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    .footer {
+      padding: 8px 0 28px;
+    }
+
+    .footer-card {
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.07);
+      background: rgba(255,255,255,.03);
+      padding: 18px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .muted-green { color: #baf7d0; }
+    .muted-blue { color: #bfe7ff; }
+    .muted-orange { color: #ffd89c; }
+
+    @media (max-width: 1080px) {
+      .hero-inner,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      h1 { max-width: 15ch; }
+    }
+
+    @media (max-width: 760px) {
+      .container { width: min(100% - 20px, 1240px); }
+      .hero-inner,
+      .panel-header,
+      .form-wrap,
+      .results { padding: 20px; }
+      .hero-cards,
+      .form-grid,
+      .stat-grid { grid-template-columns: 1fr; }
+      .segment { display: grid; grid-template-columns: 1fr; }
+      .actions { display: grid; }
+      .btn { width: 100%; }
+      th, td { padding: 12px 12px; font-size: 13px; }
+      .spec-row { flex-direction: column; }
+      .spec-row strong { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-shell">
+        <div class="hero-inner">
+          <div>
+            <div class="brand-badge">
+              <span class="brand-dot"></span>
+              KARAKAR Güvenlik • Profesyonel Kayıt Depolama Hesaplama Aracı
+            </div>
+            <h1>Güvenlik Kamera HDD Hesaplama</h1>
+            <p>
+              DVR ve NVR projelerinde doğru disk kapasitesi seçimi, kayıt sürekliliğini doğrudan etkiler.
+              Bu özel araç; kamera adedi, çözünürlük, sıkıştırma türü, günlük çalışma saati ve hedef kayıt günü bilgilerini
+              kullanarak yaklaşık depolama ihtiyacını hesaplar.
+            </p>
+
+            <div class="hero-cards">
+              <div class="mini-card">
+                <strong>Kamera Odaklı</strong>
+                <span>IP ve analog senaryolara uygun hesap yapısı sunar.</span>
+              </div>
+              <div class="mini-card">
+                <strong>Teknik Esaslı</strong>
+                <span>Bitrate tabanlı hesapla daha gerçekçi sonuç verir.</span>
+              </div>
+              <div class="mini-card">
+                <strong>KARAKAR İmzalı</strong>
+                <span>Kurumsal görsel dil ile sunuma hazır bir yapı sağlar.</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="hero-panel">
+            <h2>Bu araç neyi çözer?</h2>
+            <p>
+              Eksik kapasite seçimi kayıt kaybına yol açar. Gereğinden büyük disk seçimi ise maliyeti yükseltir.
+              Bu hesaplayıcı, teklif ve keşif süreçlerinde hızlı ön planlama yapmanız için tasarlandı.
+            </p>
+            <div class="hero-list">
+              <div class="hero-list-item">
+                <div class="hero-list-index">01</div>
+                <div>
+                  <strong>Kamera sayısına göre genel yükü hesaplar</strong>
+                  <span>Toplam veri üretimini bitrate mantığıyla projelendirir.</span>
+                </div>
+              </div>
+              <div class="hero-list-item">
+                <div class="hero-list-index">02</div>
+                <div>
+                  <strong>Kayıt gününe göre disk ihtiyacını çıkarır</strong>
+                  <span>7, 15, 30, 60 ve özel gün senaryolarına uygundur.</span>
+                </div>
+              </div>
+              <div class="hero-list-item">
+                <div class="hero-list-index">03</div>
+                <div>
+                  <strong>DVR veya NVR yapısını ayrı değerlendirir</strong>
+                  <span>Format farkı yerine veri yoğunluğu yaklaşımı kullanır.</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="layout">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="eyebrow">Hesaplama Paneli</div>
+            <h3>Kayıt Disk İhtiyacını Hesaplayın</h3>
+            <p>
+              Aşağıdaki alanları doldurun. Sistem, yaklaşık toplam depolama gereksinimini TB ve GB cinsinden oluştursun.
+            </p>
+          </div>
+
+          <div class="form-wrap">
+            <div class="field full">
+              <label>Kayıt Yapısı</label>
+              <div class="segment" id="systemTypeSegment">
+                <button type="button" class="active" data-value="NVR">NVR / IP Kamera</button>
+                <button type="button" data-value="DVR">DVR / Analog Kamera</button>
+              </div>
+              <div class="hint">Bu seçim, arayüzde sistem türünü gösterir. Hesaplama esasını bitrate belirler.</div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="cameraCount">Kamera Sayısı</label>
+                <div class="input-shell">
+                  <input id="cameraCount" type="number" min="1" value="8" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="resolution">Çözünürlük Profili</label>
+                <select id="resolution">
+                  <option value="2">1080p / 2 MP</option>
+                  <option value="4" selected>1440p / 4 MP</option>
+                  <option value="6">5 MP</option>
+                  <option value="8">4K / 8 MP</option>
+                  <option value="0">Özel bitrate gireceğim</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="compression">Sıkıştırma Türü</label>
+                <select id="compression">
+                  <option value="h264">H.264</option>
+                  <option value="h265" selected>H.265</option>
+                  <option value="h265plus">H.265+</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fps">FPS</label>
+                <select id="fps">
+                  <option value="10">10 FPS</option>
+                  <option value="12">12 FPS</option>
+                  <option value="15" selected>15 FPS</option>
+                  <option value="20">20 FPS</option>
+                  <option value="25">25 FPS</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="recordHours">Günlük Kayıt Saati</label>
+                <input id="recordHours" type="number" min="1" max="24" value="24" />
+              </div>
+
+              <div class="field">
+                <label for="days">Saklama Süresi</label>
+                <input id="days" type="number" min="1" value="30" />
+              </div>
+
+              <div class="field full" id="customBitrateField" style="display:none;">
+                <label for="customBitrate">Kamera Başına Bitrate (Mbps)</label>
+                <input id="customBitrate" type="number" min="0.1" step="0.1" value="2.5" />
+                <div class="hint">Özel bitrate, sahne yoğunluğu ve kalite tercihlerinde daha doğru sonuç verebilir.</div>
+              </div>
+
+              <div class="field full">
+                <label for="safetyMargin">Güvenlik Payı</label>
+                <select id="safetyMargin">
+                  <option value="0">Ek pay yok</option>
+                  <option value="10" selected>%10</option>
+                  <option value="15">%15</option>
+                  <option value="20">%20</option>
+                  <option value="25">%25</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" id="calculateBtn" type="button">HDD Kapasitesini Hesapla</button>
+              <button class="btn btn-secondary" id="resetBtn" type="button">Alanları Sıfırla</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <div class="eyebrow">Hesap Sonucu</div>
+            <h3>Önerilen Depolama Kapasitesi</h3>
+            <p>
+              Aşağıdaki sonuç yaklaşık değer üretir. Teklif öncesi, sahne hareketi ve kalite seviyesi ayrıca incelenmelidir.
+            </p>
+          </div>
+
+          <div class="results">
+            <div class="result-hero">
+              <small>Toplam Öneri</small>
+              <div class="value" id="totalTb">3.16 TB</div>
+              <p id="resultSummary">
+                8 kameralı sistem için 30 gün kayıt hedefinde, güvenlik payı eklenmiş yaklaşık disk gereksinimi hesaplandı.
+              </p>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-card">
+                <span>Kamera Başına Günlük</span>
+                <strong id="dailyPerCamera">15.82 GB</strong>
+                <p>Tek kameranın günlük yaklaşık veri üretimi.</p>
+              </div>
+              <div class="stat-card">
+                <span>Toplam Günlük</span>
+                <strong id="dailyTotal">126.56 GB</strong>
+                <p>Tüm sistemin bir günde ürettiği toplam veri.</p>
+              </div>
+              <div class="stat-card">
+                <span>Toplam Ham Veri</span>
+                <strong id="rawNeed">3.45 TB</strong>
+                <p>Güvenlik payı eklenmeden önceki depolama ihtiyacı.</p>
+              </div>
+              <div class="stat-card">
+                <span>Önerilen Disk</span>
+                <strong id="diskAdvice">4 TB</strong>
+                <p>En yakın üst standart kapasite önerisi.</p>
+              </div>
+            </div>
+
+            <div class="spec-box">
+              <div class="spec-row">
+                <span>Sistem Türü</span>
+                <strong id="specSystem">NVR / IP Kamera</strong>
+              </div>
+              <div class="spec-row">
+                <span>Tahmini Bitrate</span>
+                <strong id="specBitrate">2.0 Mbps / Kamera</strong>
+              </div>
+              <div class="spec-row">
+                <span>Sıkıştırma</span>
+                <strong id="specCompression">H.265</strong>
+              </div>
+              <div class="spec-row">
+                <span>Kayıt Profili</span>
+                <strong id="specProfile">4 MP • 15 FPS • 24 Saat</strong>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kapasite</th>
+                    <th>Kullanım Senaryosu</th>
+                    <th>Yorum</th>
+                  </tr>
+                </thead>
+                <tbody id="recommendationRows">
+                  <tr>
+                    <td>2 TB</td>
+                    <td>Kısa süreli kayıt</td>
+                    <td>Küçük projeler için giriş seviyesidir.</td>
+                  </tr>
+                  <tr>
+                    <td>4 TB</td>
+                    <td>Orta seviye saha</td>
+                    <td>Çoğu ticari kurulum için dengeli tercihtir.</td>
+                  </tr>
+                  <tr>
+                    <td>6 TB+</td>
+                    <td>Uzun süreli arşiv</td>
+                    <td>Yüksek kamera adedinde önerilir.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="note-box">
+              Hesaplama, yaklaşık bitrate yaklaşımı kullanır. Hareket yoğunluğu, gece performansı,
+              VBR veya CBR seçimi ve görüntü detay seviyesi sonuçları değiştirebilir.
+              <div class="formula" id="formulaBox">
+                Formül: ((Bitrate × 3600 × Kayıt Saati) / 8) × Kamera Sayısı × Gün / 1024
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-card">
+        <strong class="muted-green"><a href="https://www.karakarguvenlik.com.tr/" target="_blank">KARAKAR Güvenlik</a></strong> için hazırlanan bu arayüz,
+        teklif öncesi teknik ön analiz amacı taşır. Kurumsal sunumlarda kullanılabilecek düzende tasarlanmıştır.
+        İsterseniz bir sonraki aşamada buna <span class="muted-blue">teklif formu</span>,
+        <span class="muted-orange">PDF çıktısı</span>, müşteri bilgileri ve keşif notu alanları da eklenebilir.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const segment = document.getElementById('systemTypeSegment');
+    const resolution = document.getElementById('resolution');
+    const compression = document.getElementById('compression');
+    const fps = document.getElementById('fps');
+    const customBitrateField = document.getElementById('customBitrateField');
+    const customBitrate = document.getElementById('customBitrate');
+
+    const fields = {
+      cameraCount: document.getElementById('cameraCount'),
+      recordHours: document.getElementById('recordHours'),
+      days: document.getElementById('days'),
+      safetyMargin: document.getElementById('safetyMargin')
+    };
+
+    const outputs = {
+      totalTb: document.getElementById('totalTb'),
+      resultSummary: document.getElementById('resultSummary'),
+      dailyPerCamera: document.getElementById('dailyPerCamera'),
+      dailyTotal: document.getElementById('dailyTotal'),
+      rawNeed: document.getElementById('rawNeed'),
+      diskAdvice: document.getElementById('diskAdvice'),
+      specSystem: document.getElementById('specSystem'),
+      specBitrate: document.getElementById('specBitrate'),
+      specCompression: document.getElementById('specCompression'),
+      specProfile: document.getElementById('specProfile'),
+      recommendationRows: document.getElementById('recommendationRows')
+    };
+
+    const standardDisks = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64, 80, 96, 120];
+
+    function getSystemType() {
+      const active = segment.querySelector('.active');
+      return active ? active.dataset.value : 'NVR';
+    }
+
+    function prettyNumber(num, digits = 2) {
+      return new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(num);
+    }
+
+    function getBitrateByProfile(mp, codec, fpsValue) {
+      const fpsFactor = Number(fpsValue) / 15;
+
+      const profiles = {
+        h264: { 2: 2.5, 4: 4.0, 6: 5.5, 8: 8.0 },
+        h265: { 2: 1.5, 4: 2.5, 6: 3.5, 8: 5.5 },
+        h265plus: { 2: 1.1, 4: 1.8, 6: 2.5, 8: 4.0 }
+      };
+
+      const base = profiles[codec]?.[mp] ?? 2.5;
+      return base * fpsFactor;
+    }
+
+    function nearestDisk(tbValue) {
+      return standardDisks.find(v => v >= tbValue) || Math.ceil(tbValue / 10) * 10;
+    }
+
+    function generateRecommendationTable(recommendedTb) {
+      const lower = Math.max(1, Math.floor(recommendedTb / 2));
+      const middle = nearestDisk(recommendedTb);
+      const upper = nearestDisk(recommendedTb * 1.5);
+
+      return [
+        {
+          disk: `${lower} TB`,
+          use: 'Asgari kapasite',
+          note: 'Kısa arşiv ve düşük yoğunlukta tercih edilebilir.'
+        },
+        {
+          disk: `${middle} TB`,
+          use: 'Dengeli tercih',
+          note: 'Mevcut senaryo için en güvenli seçimdir.'
+        },
+        {
+          disk: `${upper} TB`,
+          use: 'Genişleme payı',
+          note: 'İleriye dönük kamera artışı için avantaj sağlar.'
+        }
+      ];
+    }
+
+    function calculate() {
+      const type = getSystemType();
+      const cameraCount = Math.max(1, Number(fields.cameraCount.value) || 1);
+      const recordHours = Math.min(24, Math.max(1, Number(fields.recordHours.value) || 24));
+      const days = Math.max(1, Number(fields.days.value) || 30);
+      const margin = Math.max(0, Number(fields.safetyMargin.value) || 0);
+      const resolutionValue = Number(resolution.value);
+      const codec = compression.value;
+      const fpsValue = Number(fps.value);
+
+      const bitratePerCamera = resolutionValue === 0
+        ? Math.max(0.1, Number(customBitrate.value) || 0.1)
+        : getBitrateByProfile(resolutionValue, codec, fpsValue);
+
+      const gbPerHourPerCamera = (bitratePerCamera * 3600) / 8 / 1024;
+      const dailyPerCameraGb = gbPerHourPerCamera * recordHours;
+      const dailyTotalGb = dailyPerCameraGb * cameraCount;
+      const rawNeedGb = dailyTotalGb * days;
+      const totalNeedGb = rawNeedGb * (1 + margin / 100);
+      const totalNeedTb = totalNeedGb / 1024;
+      const rawNeedTb = rawNeedGb / 1024;
+      const advisedDisk = nearestDisk(totalNeedTb);
+
+      outputs.totalTb.textContent = `${prettyNumber(totalNeedTb)} TB`;
+      outputs.resultSummary.textContent = `${cameraCount} kameralı ${type} sistem için ${days} gün kayıt hedefinde, güvenlik payı eklenmiş yaklaşık disk gereksinimi hesaplandı.`;
+      outputs.dailyPerCamera.textContent = `${prettyNumber(dailyPerCameraGb)} GB`;
+      outputs.dailyTotal.textContent = `${prettyNumber(dailyTotalGb)} GB`;
+      outputs.rawNeed.textContent = `${prettyNumber(rawNeedTb)} TB`;
+      outputs.diskAdvice.textContent = `${advisedDisk} TB`;
+      outputs.specSystem.textContent = type === 'NVR' ? 'NVR / IP Kamera' : 'DVR / Analog Kamera';
+      outputs.specBitrate.textContent = `${prettyNumber(bitratePerCamera)} Mbps / Kamera`;
+      outputs.specCompression.textContent = codec.toUpperCase().replace('PLUS', '+');
+      outputs.specProfile.textContent = `${resolutionValue === 0 ? 'Özel Bitrate' : `${resolutionValue} MP`} • ${fpsValue} FPS • ${recordHours} Saat`;
+
+      const rows = generateRecommendationTable(totalNeedTb);
+      outputs.recommendationRows.innerHTML = rows.map(row => `
+        <tr>
+          <td>${row.disk}</td>
+          <td>${row.use}</td>
+          <td>${row.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    segment.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-value]');
+      if (!btn) return;
+      [...segment.querySelectorAll('button')].forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      calculate();
+    });
+
+    resolution.addEventListener('change', () => {
+      customBitrateField.style.display = Number(resolution.value) === 0 ? 'grid' : 'none';
+      calculate();
+    });
+
+    [compression, fps, customBitrate, ...Object.values(fields)].forEach(el => {
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      fields.cameraCount.value = 8;
+      resolution.value = '4';
+      compression.value = 'h265';
+      fps.value = '15';
+      fields.recordHours.value = 24;
+      fields.days.value = 30;
+      fields.safetyMargin.value = 10;
+      customBitrate.value = 2.5;
+      customBitrateField.style.display = 'none';
+      [...segment.querySelectorAll('button')].forEach((b, i) => b.classList.toggle('active', i === 0));
+      calculate();
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
